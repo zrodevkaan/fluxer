@@ -53,6 +53,10 @@ export class MessageValidationService {
 			('favorite_meme_id' in data && data.favorite_meme_id != null) ||
 				('favorite_item_id' in data && data.favorite_item_id != null),
 		);
+		const hasMeaningfulFlags =
+			data.flags != null && (data.flags & SENDABLE_MESSAGE_FLAGS) !== 0;
+		const isFlagsOnlyEdit =
+			isUpdate && hasMeaningfulFlags && data.content === undefined;
 		const hasStickers = Boolean('sticker_ids' in data && data.sticker_ids != null && data.sticker_ids.length > 0);
 		const hasFlags = data.flags !== undefined && data.flags !== null;
 		const guildFeatures = options?.guildFeatures ?? null;
@@ -76,7 +80,7 @@ export class MessageValidationService {
 			!hasFavoriteMeme &&
 			!hasStickers &&
 			poll === null &&
-			(!isUpdate || !hasFlags)
+			isFlagsOnlyEdit
 		) {
 			throw new CannotSendEmptyMessageError();
 		}
